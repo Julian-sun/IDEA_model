@@ -151,10 +151,11 @@ df_mem_surge = pd.concat(results_mem, ignore_index=True)
 
 df_mem_cleaned = functions.clean_warning_column(
     df_mem_surge,
-    group_col="co_ibge",
-    time_col="year_week",
-    warning_col="mem_surge_01",
+    col_code_region="co_ibge",
+    col_of_dates="year_week",
+    col_of_warnings="mem_surge_01",
 )
+
 
 df_mem_cleaned = df_mem_cleaned.rename(
     columns={
@@ -163,7 +164,6 @@ df_mem_cleaned = df_mem_cleaned.rename(
         "warning_final": "warning_final_mem_surge_01",
     }
 )
-
 
 # ============================================================
 # Alternative surge definition (municipalities without MEM)
@@ -192,9 +192,9 @@ df_fallback = pd.concat(fallback_results, ignore_index=True)
 
 df_fallback_cleaned = functions.clean_warning_column(
     df_fallback,
-    group_col="co_ibge",
-    time_col="year_week",
-    warning_col="surge_ivas_alternative",
+    col_code_region="co_ibge",
+    col_of_dates="year_week",
+    col_of_warnings="surge_ivas_alternative",
 )
 
 df_fallback_cleaned = df_fallback_cleaned.rename(

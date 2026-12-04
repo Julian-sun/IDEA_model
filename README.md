@@ -47,15 +47,15 @@ The MEM pipeline is executed in **three main steps**, each corresponding to an e
 │  Select season definition & delta                 │
 │  (per municipality)                               │
 └──────────────┬───────────────────────────────────┘
-               │  def_sea_MEM_out_<date>.parquet
+               │  def_sea_MEM_out_<date>.parquet 
                ▼
 ┌──────────────────────────────────────────────────┐
-│  Script 2: mem_thresholds_all_cities.py           │
+│  Script 2: baseline_epi_thresh_mem_all_city.py           │
 │  Estimate MEM baselines, epidemic thresholds,     │
 │  and intensity levels                             │
 │  (per municipality)                               │
 └──────────────┬───────────────────────────────────┘
-               │  mem_output_<date>.parquet
+               │  mem_output_<date>.parquet 
                ▼
 ┌──────────────────────────────────────────────────┐
 │  Script 3: surge_aps_with_MEM.py                  │
@@ -67,7 +67,7 @@ The MEM pipeline is executed in **three main steps**, each corresponding to an e
 ┌──────────────────────────────────────────────┐
 │  Final AESOP-ready dataset                   │
 │  Weekly MEM-based warning indicators         |
-|. aesop_02_02_2026_with_MEM.parquet           │
+|. aesop_with_MEM_<date>.parquet           │
 └──────────────────────────────────────────────┘
 ```
 
