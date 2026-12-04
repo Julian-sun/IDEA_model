@@ -26,22 +26,67 @@ import pandas as pd
 
 from datetime import datetime
 from pathlib import Path
+import re
 
 import functions_mem as fm
-
 
 # ============================================================
 # Configuration
 # ============================================================
 
-DATA_PATH = "/opt/storage/shared/aesop/aesop_shared/ensamble_modelling"
-INPUT_DATA_FILE = "aesop_2026_01_21_mun.parquet"
-SEASON_KEY_FILE = "def_sea_MEM_out_27_01_2026.parquet"
+#DATA_PATH = "/opt/storage/shared/aesop/aesop_shared/ensamble_modelling"
+#INPUT_DATA_FILE = "aesop_2026_01_21_mun.parquet"
+#SEASON_KEY_FILE = "def_sea_MEM_out_27_01_2026.parquet"
+
+VIS_DIR = Path("/opt/storage/refined/aesop/visualization")
+
+# date codes -> regex with the same shape
+_DATE_REGEX = {"%Y": r"\d{4}", "%m": r"\d{2}", "%d": r"\d{2}"}
+
+
+def latest_dated_file(
+    directory: Path,
+    prefix: str,
+    suffix: str,
+    date_format: str,
+) -> tuple[Path, date]:
+    """Return (path, date) of the file '<prefix><date><suffix>' with the latest date in its name."""
+    date_regex = re.escape(date_format)
+    for code, rx in _DATE_REGEX.items():
+        date_regex = date_regex.replace(re.escape(code), rx)
+    pattern = re.compile(rf"^{re.escape(prefix)}({date_regex}){re.escape(suffix)}$")
+
+    candidates = []
+    for p in Path(directory).glob(f"{prefix}*{suffix}"):
+        m = pattern.match(p.name)
+        if not m:
+            continue
+        try:
+            candidates.append((datetime.strptime(m.group(1), date_format).date(), p))
+        except ValueError:
+            continue  # impossible date, e.g. 2026_13_40
+
+    if not candidates:
+        raise FileNotFoundError(f"No {prefix}<{date_format}>{suffix} files found in {directory}")
+
+    file_date, path = max(candidates)
+    print(f"Using {path.name} ({file_date:%Y-%m-%d})")
+    return path, file_date
+
+
+# Visualization data: aesop_YYYY_MM_DD_mun.parquet
+DATA_PATH, data_date = latest_dated_file(VIS_DIR, "aesop_", "_mun.parquet", "%Y_%m_%d")
+
+# Season definition (def_sea output): def_sea_MEM_out_DD_MM_YYYY.parquet
+SEA_PATH, sea_date = latest_dated_file(VIS_DIR, "def_sea_MEM_out_", ".parquet", "%d_%m_%Y")
+
+if sea_date < data_date:
+    print(f"Note: season definition ({sea_date}) is older than the data ({data_date}).")
 
 OUTPUT_PREFIX = "mem_output"
 
 # Seasons used to estimate baselines and thresholds
-SEASONS_FOR_BASELINE = [2022, 2023, 2024]
+SEASONS_FOR_BASELINE = [2022, 2023, 2024, 2025]
 
 # Columns required for MEM processing
 COLUMNS_TO_KEEP = [
@@ -63,8 +108,11 @@ COLUMNS_TO_KEEP = [
 # Load data
 # ============================================================
 
-df = pd.read_parquet(Path(DATA_PATH) / INPUT_DATA_FILE)
-sea_key = pd.read_parquet(Path(DATA_PATH) / SEASON_KEY_FILE)
+#df = pd.read_parquet(Path(DATA_PATH) / INPUT_DATA_FILE)
+#sea_key = pd.read_parquet(Path(DATA_PATH) / SEASON_KEY_FILE)
+
+df = pd.read_parquet(DATA_PATH)
+sea_key = pd.read_parquet(SEA_PATH)
 
 df = df[COLUMNS_TO_KEEP]
 
